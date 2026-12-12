@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>now. Actually do the thing.</title>
+<meta name="description" content="now. is a reminder that doesn't let you off easy. It keeps ringing until you start, asks for proof, and tells a friend if you skip.">
+<link rel="icon" href="icon.png">
+<meta property="og:title" content="now. Actually do the thing.">
+<meta property="og:description" content="A reminder that doesn't let you off easy.">
+<meta property="og:image" content="https://actuallydothething.com/icon.png">
+<style>
+  :root { --bg:#04060c; --text:#f4f6fb; --dim:#8b93a7; --blue:#a9c4ff; --card:#0d111b; --line:#1b2131; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html { background:var(--bg); }
+  body {
+    font:17px/1.55 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", sans-serif;
+    color:var(--text); min-height:100vh; overflow-x:hidden;
+    background:
+      radial-gradient(1200px 520px at 50% -180px, rgba(70,110,220,.35), transparent 70%),
+      var(--bg);
+  }
+  .stars { position:fixed; inset:0; pointer-events:none; z-index:0; opacity:.55;
+    background-image:
+      radial-gradient(1px 1px at 12% 18%, #fff, transparent),
+      radial-gradient(1px 1px at 28% 72%, #fff, transparent),
+      radial-gradient(1px 1px at 47% 33%, #fff, transparent),
+      radial-gradient(1px 1px at 63% 12%, #fff, transparent),
+      radial-gradient(1px 1px at 78% 58%, #fff, transparent),
+      radial-gradient(1px 1px at 91% 27%, #fff, transparent),
+      radial-gradient(1px 1px at 8% 88%, #fff, transparent),
+      radial-gradient(1px 1px at 55% 91%, #fff, transparent),
+      radial-gradient(1px 1px at 84% 84%, #fff, transparent),
+      radial-gradient(1px 1px at 36% 48%, #fff, transparent); }
+  main { position:relative; z-index:1; max-width:880px; margin:0 auto; padding:0 24px; }
+  header { padding:28px 0; display:flex; align-items:center; gap:12px; }
+  header img { width:36px; height:36px; border-radius:9px; }
+  header span { font-weight:700; letter-spacing:-.01em; }
+  .hero { text-align:center; padding:72px 0 64px; }
+  .hero img { width:112px; height:112px; border-radius:26px; box-shadow:0 20px 60px rgba(80,120,255,.25); }
+  h1 { font-size:clamp(44px, 8vw, 76px); line-height:1.02; letter-spacing:-.035em; font-weight:800; margin:32px 0 18px; }
+  h1 em { font-style:normal; color:var(--blue); }
+  .lede { color:var(--dim); font-size:clamp(18px, 2.4vw, 21px); max-width:560px; margin:0 auto; }
+  .soon { display:inline-block; margin-top:34px; padding:13px 26px; border-radius:999px;
+    background:#fff; color:#000; font-weight:700; font-size:16px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:14px; padding:24px 0 72px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:22px; padding:24px; }
+  .card .dot { width:38px; height:38px; border-radius:50%; background:rgba(169,196,255,.12);
+    display:grid; place-items:center; font-size:18px; margin-bottom:16px; }
+  .card h3 { font-size:18px; letter-spacing:-.01em; margin-bottom:6px; }
+  .card p { color:var(--dim); font-size:15px; }
+  .quote { text-align:center; padding:12px 0 80px; }
+  .quote p { font-size:clamp(24px, 4vw, 34px); font-weight:700; letter-spacing:-.02em; line-height:1.2; }
+  .quote p span { color:var(--dim); }
+  footer { border-top:1px solid var(--line); padding:28px 0 44px; color:var(--dim); font-size:14px;
+    display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<main>
+  <header><img src="icon.png" alt=""><span>now.</span></header>
+
+  <section class="hero">
+    <img src="icon.png" alt="now. app icon">
+    <h1>Actually do<br><em>the thing.</em></h1>
+    <p class="lede">A reminder that doesn't let you off easy. It keeps ringing until you start, asks for proof when you're done, and tells a friend if you skip.</p>
+    <span class="soon">Coming soon to iPhone</span>
+  </section>
+
+  <section class="grid">
+    <div class="card"><div class="dot">⏰</div><h3>Rings until you start</h3><p>Not one polite buzz. It rings again and again until you press Start.</p></div>
+    <div class="card"><div class="dot">📸</div><h3>Prove it</h3><p>Snap a photo when you're done. No more "I'll say I did it."</p></div>
+    <div class="card"><div class="dot">🤝</div><h3>A friend holds you to it</h3><p>Pick a friend. They hear about it if you skip, and approve before you make it easier.</p></div>
+    <div class="card"><div class="dot">🔒</div><h3>Apps stay quiet</h3><p>Distracting apps stay blocked until you finish. Need a breather? Take a 5-minute break.</p></div>
+    <div class="card"><div class="dot">💸</div><h3>Put money on it</h3><p>Optional stakes: miss it and pay, to the app or to your friend.</p></div>
+    <div class="card"><div class="dot">💬</div><h3>Just tell it</h3><p>"Gym at 6, make it strict." The assistant sets it up for you.</p></div>
+  </section>
+
+  <section class="quote"><p>Less planning.<br><span>More doing.</span></p></section>
+
+  <footer><span>© 2026 now.</span><span>actuallydothething.com</span></footer>
+</main>
+</body>
+</html>
