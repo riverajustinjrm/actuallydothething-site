@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>now. Your money</title>
+<link rel="icon" href="icon.png">
+<style>
+  :root { --bg:#04060c; --text:#f4f6fb; --dim:#8b93a7; --blue:#7fb2ff; --good:#5ee0a0; --warn:#ffd166;
+          --paper:#f6f3ea; --ink:#16181f; --inkDim:#6b6e78; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html { background:var(--bg); }
+  body { font:17px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", sans-serif;
+    color:var(--text); min-height:100vh; min-height:100dvh; display:flex; flex-direction:column; align-items:center;
+    background: radial-gradient(900px 480px at 50% -160px, rgba(70,110,220,.38), transparent 70%), var(--bg);
+    padding:max(28px, env(safe-area-inset-top)) 20px max(28px, env(safe-area-inset-bottom)); }
+  .stars { position:fixed; inset:0; pointer-events:none; opacity:.5;
+    background-image: radial-gradient(1px 1px at 12% 18%, #fff, transparent), radial-gradient(1px 1px at 28% 72%, #fff, transparent),
+      radial-gradient(1px 1px at 47% 33%, #fff, transparent), radial-gradient(1px 1px at 63% 12%, #fff, transparent),
+      radial-gradient(1px 1px at 78% 58%, #fff, transparent), radial-gradient(1px 1px at 91% 27%, #fff, transparent),
+      radial-gradient(1px 1px at 8% 88%, #fff, transparent), radial-gradient(1px 1px at 55% 91%, #fff, transparent); }
+  header { position:relative; display:flex; align-items:center; gap:10px; padding-bottom:28px; }
+  header img { width:30px; height:30px; border-radius:8px; }
+  header span { font-weight:700; letter-spacing:-.01em; }
+  main { position:relative; width:100%; max-width:400px; text-align:center; }
+  h1 { font-size:30px; line-height:1.12; letter-spacing:-.02em; font-weight:800; margin-bottom:10px; }
+  p.msg { color:var(--dim); font-size:16px; margin-bottom:22px; white-space:pre-line; }
+
+  /* The receipt: a slip of paper with torn edges, like the receipts Opal makes. */
+  .receipt { position:relative; background:var(--paper); color:var(--ink); text-align:left; padding:26px 22px 24px;
+    font-family:ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size:14px; line-height:1.45;
+    box-shadow:0 30px 80px rgba(40,80,200,.25); margin:14px 0 18px;
+    --tear: radial-gradient(circle at 7px 0, transparent 6px, var(--paper) 6.5px) 0 0 / 14px 10px repeat-x; }
+  .receipt::before, .receipt::after { content:""; position:absolute; left:0; right:0; height:10px; }
+  .receipt::before { top:-10px; background:radial-gradient(circle at 7px 10px, transparent 6px, var(--paper) 6.5px) 0 0 / 14px 10px repeat-x; }
+  .receipt::after { bottom:-10px; background:radial-gradient(circle at 7px 0, transparent 6px, var(--paper) 6.5px) 0 0 / 14px 10px repeat-x; }
+  .r-head { text-align:center; margin-bottom:14px; }
+  .r-head b { display:block; font-size:20px; letter-spacing:.04em; }
+  .r-head small { color:var(--inkDim); font-size:12px; }
+  .rule { border-top:2px dashed rgba(22,24,31,.28); margin:12px 0; }
+  .row { display:flex; gap:10px; align-items:baseline; padding:5px 0; }
+  .row .t { flex:1; min-width:0; overflow-wrap:anywhere; }
+  .row .t small { display:block; color:var(--inkDim); font-size:11.5px; }
+  .row .a { font-weight:700; white-space:nowrap; }
+  .row.done .a { color:#1d8a55; }
+  .row .tag { font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--inkDim); }
+  .total { display:flex; justify-content:space-between; font-weight:800; font-size:17px; padding-top:2px; }
+  .sub { display:flex; justify-content:space-between; color:var(--inkDim); font-size:13px; }
+  .stamp { position:absolute; right:16px; top:58px; transform:rotate(-12deg); border:3px solid #1d8a55; color:#1d8a55;
+    border-radius:8px; padding:2px 10px; font-weight:800; letter-spacing:.12em; font-size:15px; opacity:.85; }
+  .fine { text-align:center; color:var(--inkDim); font-size:11.5px; margin-top:12px; }
+
+  button { font:inherit; font-weight:700; font-size:17px; border:0; border-radius:16px; min-height:54px; width:100%; cursor:pointer;
+    background:#fff; color:#000; }
+  button:disabled { opacity:.55; cursor:default; }
+  button:focus-visible { outline:3px solid var(--blue); outline-offset:3px; }
+  .note { color:var(--dim); font-size:13px; margin-top:10px; }
+  .spin { width:38px; height:38px; margin:30px auto; border-radius:50%; border:3px solid rgba(127,178,255,.25); border-top-color:var(--blue); animation:spin .9s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  @media (prefers-reduced-motion:reduce) { .spin { animation:none; } }
+  footer { position:relative; color:var(--dim); font-size:13px; padding-top:28px; margin-top:auto; text-align:center; }
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<header><img src="icon.png" alt=""><span>now.</span></header>
+
+<main aria-live="polite">
+  <h1 id="title">One moment…</h1>
+  <p class="msg" id="msg"></p>
+  <div id="spin" class="spin"></div>
+  <div id="receipt" class="receipt hidden"></div>
+  <div id="act" class="hidden"><button id="go"></button><p class="note" id="note"></p></div>
+</main>
+
+<footer>Your friend pays you when they miss what they said they'd do. That's how they keep themselves honest.</footer>
+
+<script>
+(() => {
+  const API = "https://bgyekandvjfstckeazzw.supabase.co/functions/v1/stakes/";
+  // From an email the link's details sit after "#" (they never reach this site's server); coming
+  // back from Stripe's setup page they're in the query.
+  const read = (s) => new URLSearchParams(s.replace(/^[#?]/, ""));
+  const hash = read(location.hash), query = read(location.search);
+  const pick = (k) => hash.get(k) || query.get(k) || "";
+  const link = { a: pick("a"), c: pick("c"), s: pick("s") };
+  const back = query.get("back") === "1";
+  // Keep the details off the address bar once read.
+  if (location.hash || location.search) history.replaceState(null, "", location.pathname);
+
+  const $ = (id) => document.getElementById(id);
+  const money = (c) => "$" + (c / 100).toFixed(2);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+  const day = (t) => new Date(t * 1000).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+
+  async function call(path) {
+    const r = await fetch(API + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(link) });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.message || "Something went wrong. Try again in a minute.");
+    return data;
+  }
+
+  function show(title, msg) {
+    $("spin").classList.add("hidden");
+    $("title").textContent = title;
+    $("msg").textContent = msg || "";
+  }
+
+  function receipt(info, stamped) {
+    const rows = info.items.map((it) =>
+      `<div class="row ${it.collected ? "done" : ""}"><div class="t">${esc(it.task)}<small>${day(it.at)} · they paid ${money(it.charged)}</small></div>` +
+      `<div><div class="a">${money(it.cents)}</div><div class="tag">${it.collected ? "Collected" : "Waiting"}</div></div></div>`).join("");
+    const waiting = info.owed - info.collected;
+    $("receipt").innerHTML =
+      `<div class="r-head"><b>MISSED &amp; PAID</b><small>${info.name ? "For " + esc(info.name) + " · " : ""}${info.items.length} ${info.items.length === 1 ? "payment" : "payments"}</small></div>` +
+      (stamped ? `<div class="stamp">COLLECTED</div>` : "") +
+      `<div class="rule"></div>${rows}<div class="rule"></div>` +
+      `<div class="total"><span>YOURS IN TOTAL</span><span>${money(info.owed)}</span></div>` +
+      `<div class="sub"><span>Collected</span><span>${money(info.collected)}</span></div>` +
+      `<div class="sub"><span>Waiting</span><span>${money(waiting)}</span></div>` +
+      `<div class="fine">Each amount is what they paid, minus the card fee (about 3% + 30¢).</div>`;
+    $("receipt").classList.remove("hidden");
+  }
+
+  function render(info, justCollected) {
+    const waiting = info.owed - info.collected;
+    if (!info.items.length) {
+      show("Nothing yet", "When they miss something they put money on, it shows up here and you can collect it.");
+      return;
+    }
+    if (waiting <= 0) {
+      show(justCollected ? `You collected ${money(info.collected)}` : "Your money's already collected",
+        "Stripe sends it to your bank on its usual schedule, usually within a few days.");
+      receipt(info, true);
+      $("act").classList.add("hidden");
+      return;
+    }
+    if (back && !info.ready) {
+      show("Stripe is checking your details", `Your ${money(waiting)} is held for you. Open this page again once Stripe emails you that you're set up, and collect it then.`);
+      receipt(info, false);
+      offer(info, waiting);
+      return;
+    }
+    show(`${money(waiting)} is waiting for you`, "From every task they missed, not just the one in your email. One tap collects all of it.");
+    receipt(info, false);
+    offer(info, waiting);
+  }
+
+  function offer(info, waiting) {
+    $("go").textContent = `Collect all ${money(waiting)}`;
+    $("note").textContent = info.ready ? "It goes to the bank you set up with Stripe."
+      : "The first time, Stripe asks for your name and a bank account so it can pay you. Then you come back here.";
+    $("act").classList.remove("hidden");
+  }
+
+  $("go").addEventListener("click", async () => {
+    $("go").disabled = true;
+    $("go").textContent = "Collecting…";
+    try {
+      const out = await call("collect");
+      if (out.setup) { location.href = out.setup; return; }
+      render(out, true);
+    } catch (e) {
+      $("note").textContent = e.message;
+    } finally {
+      $("go").disabled = false;
+    }
+  });
+
+  if (!link.a || !link.c || !link.s) {
+    show("This link isn't complete", "Open the link from the email or message again, or ask your friend to send it again.");
+    return;
+  }
+  (async () => {
+    try {
+      let info = await call("collect-info");
+      // Back from Stripe and set up: collect straight away, no second tap.
+      if (back && info.ready && info.owed > info.collected) {
+        const out = await call("collect");
+        if (!out.setup) { render(out, true); return; }
+      }
+      render(info, false);
+    } catch (e) {
+      show("Couldn't open this", e.message);
+    }
+  })();
+})();
+</script>
+</body>
+</html>
