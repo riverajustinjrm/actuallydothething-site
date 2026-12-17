@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>now. Your answer</title>
+<link rel="icon" href="icon.png">
+<style>
+  :root { --bg:#04060c; --text:#f4f6fb; --dim:#8b93a7; --blue:#7fb2ff; --blueDeep:#4a8dff; --card:rgba(16,22,38,.72);
+          --line:rgba(130,170,255,.18); --good:#5ee0a0; --bad:#ff7a7a; --warn:#ffd166; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html { background:var(--bg); }
+  body { font:17px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", sans-serif;
+    color:var(--text); min-height:100vh; min-height:100dvh; display:flex; flex-direction:column; align-items:center;
+    background: radial-gradient(900px 480px at 50% -160px, rgba(70,110,220,.38), transparent 70%), var(--bg);
+    padding:max(28px, env(safe-area-inset-top)) 20px max(28px, env(safe-area-inset-bottom)); }
+  .stars { position:fixed; inset:0; pointer-events:none; opacity:.5;
+    background-image: radial-gradient(1px 1px at 12% 18%, #fff, transparent), radial-gradient(1px 1px at 28% 72%, #fff, transparent),
+      radial-gradient(1px 1px at 47% 33%, #fff, transparent), radial-gradient(1px 1px at 63% 12%, #fff, transparent),
+      radial-gradient(1px 1px at 78% 58%, #fff, transparent), radial-gradient(1px 1px at 91% 27%, #fff, transparent),
+      radial-gradient(1px 1px at 8% 88%, #fff, transparent), radial-gradient(1px 1px at 55% 91%, #fff, transparent); }
+  header { position:relative; display:flex; align-items:center; gap:10px; margin-bottom:auto; padding-bottom:40px; }
+  header img { width:30px; height:30px; border-radius:8px; }
+  header span { font-weight:700; letter-spacing:-.01em; }
+  .card { position:relative; width:100%; max-width:420px; margin-bottom:auto; text-align:center;
+    background:var(--card); border:1px solid var(--line); border-radius:28px; padding:36px 26px 30px;
+    backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); box-shadow:0 24px 80px rgba(40,80,200,.18); }
+  .badge { width:76px; height:76px; border-radius:50%; margin:0 auto 22px; display:grid; place-items:center;
+    background:rgba(127,178,255,.12); color:var(--blue); }
+  .badge svg { width:38px; height:38px; }
+  .good .badge { background:rgba(94,224,160,.13); color:var(--good); }
+  .bad .badge { background:rgba(255,122,122,.13); color:var(--bad); }
+  .warn .badge { background:rgba(255,209,102,.13); color:var(--warn); }
+  h1 { font-size:28px; line-height:1.15; letter-spacing:-.02em; font-weight:800; margin-bottom:12px; }
+  p.msg { color:var(--dim); font-size:17px; white-space:pre-line; }
+  .task { display:inline-block; margin:2px 0 14px; padding:6px 14px; border-radius:999px; background:rgba(127,178,255,.12);
+    color:var(--blue); font-weight:600; font-size:15px; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .change { text-align:left; margin:18px 0 4px; border-top:1px solid var(--line); }
+  .change div { padding:12px 0; border-bottom:1px solid var(--line); }
+  .change b { display:block; font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--dim); font-weight:600; margin-bottom:3px; }
+  .buttons { display:flex; flex-direction:column; gap:10px; margin-top:24px; }
+  button { font:inherit; font-weight:700; font-size:17px; border:0; border-radius:16px; min-height:52px; cursor:pointer; }
+  button.primary { background:#fff; color:#000; }
+  button.secondary { background:rgba(255,255,255,.08); color:var(--text); }
+  button:focus-visible { outline:3px solid var(--blue); outline-offset:3px; }
+  .spin { width:38px; height:38px; border-radius:50%; border:3px solid rgba(127,178,255,.25); border-top-color:var(--blue); animation:spin .9s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  @media (prefers-reduced-motion:reduce) { .spin { animation:none; } }
+  footer { position:relative; color:var(--dim); font-size:13px; padding-top:28px; }
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<header><img src="icon.png" alt=""><span>now.</span></header>
+
+<main class="card" id="card" aria-live="polite">
+  <div class="badge" id="badge"><div class="spin"></div></div>
+  <h1 id="title">One moment…</h1>
+  <div id="task" class="task hidden"></div>
+  <p class="msg" id="msg">Sending your answer.</p>
+  <div id="change" class="change hidden"></div>
+  <div class="buttons hidden" id="buttons"></div>
+</main>
+
+<footer>Sent by now. for a friend who asked you to keep them honest.</footer>
+
+<script>
+(() => {
+  // The function that records the answer. The token stays after "#", so it never reaches this site's server.
+  const API = "https://bgyekandvjfstckeazzw.supabase.co/functions/v1/approvals/r/";
+  const ICONS = {
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    cross: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>',
+    clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+    alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 7v6"/><circle cx="12" cy="16.8" r=".6" fill="currentColor"/><circle cx="12" cy="12" r="9"/></svg>',
+    ask: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l7 3v5c0 4.4-3 7.8-7 9-4-1.2-7-4.6-7-9v-5z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg>'
+  };
+  const LOOK = {
+    approved:  { tone:"good", icon:"check", title:"Approved" },
+    denied:    { tone:"bad",  icon:"cross", title:"Denied" },
+    already:   { tone:"",     icon:"check", title:"Already answered" },
+    withdrawn: { tone:"",     icon:"check", title:"Nothing to do" },
+    expired:   { tone:"warn", icon:"clock", title:"This request expired" },
+    tooSoon:   { tone:"warn", icon:"clock", title:"Just a moment" },
+    invalid:   { tone:"bad",  icon:"alert", title:"This link isn't valid" },
+    question:  { tone:"",     icon:"ask",   title:"Make it easier?" },
+    offline:   { tone:"warn", icon:"alert", title:"Couldn't reach now." }
+  };
+  const $ = (id) => document.getElementById(id);
+  const params = new URLSearchParams(location.hash.slice(1));
+  const id = params.get("id") || "", t = params.get("t") || "", a = params.get("a");
+
+  function show(kind, data) {
+    const look = LOOK[kind] || LOOK.already;
+    $("card").className = "card " + look.tone;
+    $("badge").innerHTML = ICONS[look.icon];
+    $("title").textContent = look.title;
+    $("msg").textContent = (data && data.message) || "";
+    const task = data && data.title;
+    $("task").textContent = task ? task : "";
+    $("task").classList.toggle("hidden", !task);
+    const change = $("change"); change.innerHTML = ""; change.classList.add("hidden");
+    if (data && data.before && data.after) {
+      for (const [label, value] of [["Right now", data.before], ["They want", data.after]]) {
+        const row = document.createElement("div");
+        const b = document.createElement("b"); b.textContent = label;
+        row.append(b, document.createTextNode(value));
+        change.append(row);
+      }
+      change.classList.remove("hidden");
+    }
+    const buttons = $("buttons"); buttons.innerHTML = ""; buttons.classList.add("hidden");
+    const add = (label, style, run) => {
+      const btn = document.createElement("button"); btn.className = style; btn.textContent = label;
+      btn.addEventListener("click", run); buttons.append(btn); buttons.classList.remove("hidden");
+    };
+    if (kind === "question") {
+      add("Approve", "primary", () => send("approve"));
+      add("Deny", "secondary", () => send("deny"));
+    } else if (kind === "tooSoon" || kind === "offline") {
+      add("Try again", "primary", () => send(a));
+    }
+  }
+
+  function waiting() {
+    $("card").className = "card";
+    $("badge").innerHTML = '<div class="spin"></div>';
+    $("title").textContent = "One moment…";
+    $("msg").textContent = "Sending your answer.";
+    $("buttons").classList.add("hidden");
+  }
+
+  async function send(answer) {
+    if (!id || !t) { show("invalid", { message: "Open the link from the email again. If it still doesn't work, ask them to send the request again." }); return; }
+    waiting();
+    try {
+      const response = await fetch(API + encodeURIComponent(id), {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ t, a: answer === "approve" || answer === "deny" ? answer : null })
+      });
+      const data = await response.json().catch(() => ({}));
+      show(data.kind || (response.ok ? "already" : "invalid"), data);
+    } catch (e) {
+      show("offline", { message: "Check your connection and try again. Nothing has changed yet." });
+    }
+  }
+
+  send(a);
+})();
+</script>
+</body>
+</html>
